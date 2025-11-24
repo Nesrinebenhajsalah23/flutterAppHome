@@ -1,0 +1,61 @@
+mutation CreateDemoData @transaction @auth(level: NO_ACCESS) {
+  user_insertMany(data: [
+    {
+      id: "550e8400-e29b-41d4-a716-446655440000",
+      username: "demouser1",
+      email: "demouser1@example.com",
+      createdAt: "2024-04-24T12:00:00Z",
+      displayName: "Demo User 1"
+    },
+    {
+      id: "550e8400-e29b-41d4-a716-446655440001",
+      username: "demouser2",
+      email: "demouser2@example.com",
+      createdAt: "2024-04-24T12:00:00Z",
+      displayName: "Demo User 2"
+    }
+  ])
+  recipe_insertMany(data: [
+    {
+      id: "650e8400-e29b-41d4-a716-446655440000",
+      userId: "550e8400-e29b-41d4-a716-446655440000",
+      title: "Demo Recipe 1",
+      instructions: "Do this, then that",
+      prepTimeMinutes: 30,
+      createdAt: "2024-04-24T12:00:00Z"
+    },
+    {
+      id: "650e8400-e29b-41d4-a716-446655440001",
+      userId: "550e8400-e29b-41d4-a716-446655440001",
+      title: "Demo Recipe 2",
+      instructions: "Mix, then bake",
+      prepTimeMinutes: 45,
+      createdAt: "2024-04-24T12:00:00Z"
+    }
+  ])
+}
+
+query ListPublicRecipes @auth(level: PUBLIC, insecureReason: "This operation is safe to expose to the public") {
+  recipes(where: {isPublic: {eq: true}}) {
+    id
+    title
+    description
+  }
+}
+
+mutation CreateComment($recipeId: UUID!, $text: String!) @auth(level: USER) {
+  comment_insert(data: {
+    recipeId: $recipeId,
+    userId_expr: "auth.uid",
+    text: $text,
+    createdAt_expr: "request.time"
+  })
+}
+
+query ListMyCollections @auth(level: USER) {
+  collections(where: {userId: {eq_expr: "auth.uid"}}) {
+    id
+    name
+    description
+  }
+}

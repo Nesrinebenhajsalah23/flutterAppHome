@@ -1,0 +1,57 @@
+type User @table {
+  username: String!
+  email: String!
+  createdAt: Timestamp!
+  displayName: String
+  bio: String
+  profilePictureUrl: String
+}
+
+type Recipe @table {
+  title: String!
+  instructions: String!
+  prepTimeMinutes: Int!
+  createdAt: Timestamp!
+  user: User
+  description: String
+  cuisine: String
+  servings: Int
+  imageUrl: String
+  isPublic: Boolean
+}
+
+type Ingredient @table {
+  name: String!
+  quantity: String!
+  unit: String!
+  recipe: Recipe
+  notes: String
+}
+
+type Collection @table {
+  name: String!
+  createdAt: Timestamp!
+  user: User
+  description: String
+}
+
+type CollectionRecipe @table(key: ["collection", "recipe"]) {
+  collection: Collection!
+  recipe: Recipe!
+  addedAt: Timestamp!
+  notes: String
+}
+
+type Comment @table {
+  text: String!
+  createdAt: Timestamp!
+  user: User
+  recipe: Recipe
+}
+
+type Rating @table(key: ["user", "recipe"]) {
+  score: Int!
+  createdAt: Timestamp!
+  user: User!
+  recipe: Recipe!
+}
